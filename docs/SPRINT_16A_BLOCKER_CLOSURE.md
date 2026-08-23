@@ -79,6 +79,18 @@ During the tooling probe, the Supabase CLI's database-dump dry-run emitted a tra
 - Service-role database construction and contact hashing remain server-side.
 - No authentication, RLS, middleware, repository, schema, or provider architecture was weakened.
 
+## Final health verification
+
+| Check                     | Classification | Evidence                                                                                                                                                                        |
+| ------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run lint`            | PASS           | ESLint completed with zero warnings and zero errors.                                                                                                                            |
+| `npm run typecheck`       | PASS           | Strict TypeScript completed with no emitted output and no errors.                                                                                                               |
+| `npm run build`           | PASS           | Next.js production compilation completed and generated all 33 routes.                                                                                                           |
+| `git diff --check`        | PASS           | No whitespace errors were reported.                                                                                                                                             |
+| Forbidden source patterns | PASS           | Application and migration source contain zero `TODO`, `FIXME`, `console.log`, or explicit `any` matches under the acceptance scan.                                              |
+| Production deployment     | PASS           | GitHub-triggered Vercel Production deployment reported `READY`, owned the production aliases, and its Git SHA matched both local `HEAD` and `origin/main` at verification time. |
+| Working tree              | PASS           | No uncommitted files remained after the required report was committed.                                                                                                          |
+
 ## Acceptance decision
 
 ### Blockers closed
