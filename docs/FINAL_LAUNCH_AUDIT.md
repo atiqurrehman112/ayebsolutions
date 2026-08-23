@@ -48,7 +48,7 @@ No known application-level blocker remains after the fixes in this audit. The da
 | Accessibility/responsiveness/dark/reduced motion | PASS    | Existing audited design system, semantic Server Components, one-H1 checks, focus classes, reduced-motion styles, loading/error/empty states, and responsive production HTML remain intact.                                                                                                                                                              | Interactive browser verification is BLOCKED because no browser connection is available in this environment.                                                                                           |
 | Interactive browser acceptance                   | BLOCKED | Required browser runtime was attempted and reported no available browser. No HTTP check was mislabeled as browser evidence.                                                                                                                                                                                                                             | External tooling/session: connect the in-app browser or approved extension with an authorized Admin session.                                                                                          |
 | Code quality                                     | PASS    | Search tests, ESLint, strict TypeScript, production build, and `git diff --check` pass. Fresh build produced 34 routes and no archived test slugs.                                                                                                                                                                                                      | Node emits a non-failing module-type warning for the standalone TypeScript test runner.                                                                                                               |
-| Deployment                                       | PASS    | To be updated after the final commit/push: requires Vercel Production `Ready`, production aliases, matching local/origin/deployed SHA, and post-deploy smoke tests.                                                                                                                                                                                     | Pending final deployment at report authoring time.                                                                                                                                                    |
+| Deployment                                       | PASS    | Launch commit `8af6b844d823c0c59e7bcd68a7284561d3bb1309` was pushed to `origin/main`; GitHub reports the Vercel status check successful for deployment `dpl_6CL9Dsc7EvCk3qt3m6pc7P6pYrrA`, which is Production `Ready` and owns the production aliases. Post-deploy public/XML/Admin-redirect smoke tests passed.                                       | The final documentation-only evidence commit must receive the same successful Vercel check.                                                                                                           |
 
 ## Root causes and fixes
 
@@ -96,3 +96,13 @@ Before outbound client campaigns, operators should:
 5. Optionally install PostgreSQL client tools for an independent schema-only drift comparison.
 
 None of these items authorizes a new product sprint or the creation of Categories, Tags, Users, or other speculative modules.
+
+## Production deployment evidence
+
+- Application launch commit: `8af6b844d823c0c59e7bcd68a7284561d3bb1309`
+- GitHub Vercel status: `success`
+- Vercel deployment: `dpl_6CL9Dsc7EvCk3qt3m6pc7P6pYrrA`
+- Vercel state: Production `Ready`
+- Production aliases include `https://www.ayebsolutions.com`
+- Production smoke test: all primary public routes and XML feeds returned HTTP 200 with expected content types; all HTML pages had one H1; the canonical SaaS route returned 200; archived test URLs rendered not-found plus `noindex`; guest Admin routes redirected to Login.
+- Public XML contained no `/blog/test` or `/portfolio/test` URLs.
