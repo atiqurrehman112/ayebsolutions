@@ -18,7 +18,7 @@ export const footerNavigation = [
     links: [
       { label: "Web Development", href: "/services/web-development" },
       { label: "AI Automation", href: "/services/ai-automation" },
-      { label: "SaaS Development", href: "/services/saas-development" },
+      { label: "SaaS Development", href: "/services/custom-saas" },
       { label: "UI/UX Design", href: "/services/ui-ux-design" },
       { label: "E-commerce", href: "/services/ecommerce" },
     ],
