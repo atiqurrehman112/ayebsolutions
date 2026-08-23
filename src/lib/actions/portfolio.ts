@@ -84,6 +84,7 @@ function actionFailure(error: unknown): PortfolioActionState {
 
 function revalidatePortfolio(...slugs: readonly (string | null | undefined)[]) {
   revalidateTag("portfolio");
+  revalidateTag("search");
   revalidatePath("/admin/portfolio");
   revalidatePath("/portfolio");
   for (const slug of new Set(

@@ -52,6 +52,7 @@ function revalidateMedia() {
   revalidatePath("/admin/media");
   revalidatePath("/", "layout");
   revalidateTag("media");
+  revalidateTag("search");
 }
 function fileFrom(formData: FormData) {
   const value = formData.get("file");

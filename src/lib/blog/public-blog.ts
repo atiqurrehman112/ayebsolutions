@@ -79,3 +79,9 @@ export const getPublishedBlogSlugs = unstable_cache(
   ["published-blog-slugs"],
   { revalidate: 300, tags: ["blog"] },
 );
+
+export const getPublishedNewsEntries = unstable_cache(
+  async () => repository()?.findPublishedNewsEntries() ?? [],
+  ["published-news-sitemap"],
+  { revalidate: 300, tags: ["blog"] },
+);

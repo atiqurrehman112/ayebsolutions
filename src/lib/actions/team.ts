@@ -82,6 +82,7 @@ function refresh() {
   revalidatePath("/admin/team");
   revalidatePath("/team");
   revalidateTag("team");
+  revalidateTag("search");
 }
 
 export async function createTeamMember(

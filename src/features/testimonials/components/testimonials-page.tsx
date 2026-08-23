@@ -516,6 +516,7 @@ function TestimonialCard({
 }) {
   return (
     <figure
+      id={`testimonial-${item.id}`}
       className={cn(
         styles.card,
         "flex break-inside-avoid flex-col rounded-2xl border bg-card p-6 sm:p-7",

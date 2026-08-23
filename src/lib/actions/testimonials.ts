@@ -98,6 +98,7 @@ function failure(error: unknown): TestimonialActionState {
 function revalidateTestimonials() {
   revalidateTag("testimonials");
   revalidateTag("homepage");
+  revalidateTag("search");
   revalidatePath("/admin/testimonials");
   revalidatePath("/");
 }

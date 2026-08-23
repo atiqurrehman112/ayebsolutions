@@ -9,6 +9,7 @@ export function GET() {
     "sitemaps/portfolio.xml",
     "sitemaps/blog.xml",
     "sitemaps/images.xml",
+    "sitemaps/news.xml",
   ];
   return xmlResponse(
     `<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${maps.map((path) => `<sitemap><loc>${escapeXml(`${base}/${path}`)}</loc></sitemap>`).join("")}</sitemapindex>`,

@@ -1,50 +1,62 @@
-import { getPublishedBlogPage } from "@/lib/blog/public-blog";
-import { getPublishedPortfolioPage } from "@/lib/portfolio/public-portfolio";
-import { getPublishedServicesPage } from "@/lib/services/public-services";
+import { unstable_cache } from "next/cache";
+import { createClient } from "@supabase/supabase-js";
+import { env } from "@/lib/env";
+import type { Database } from "@/types/database";
+import { PublicSearchRepository } from "./public-search-repository";
+import {
+  emptySearchCounts,
+  normalizeSearchPage,
+  normalizeSearchPageSize,
+  type PublicSearchOptions,
+  type PublicSearchPage,
+} from "./search-types";
 
-interface SearchResult {
-  readonly description: string;
-  readonly href: string;
-  readonly title: string;
+function empty(options: PublicSearchOptions): PublicSearchPage {
+  return {
+    counts: emptySearchCounts(),
+    page: normalizeSearchPage(options.page),
+    pageSize: normalizeSearchPageSize(options.pageSize),
+    results: [],
+    topResults: [],
+    total: 0,
+    totalPages: 0,
+  };
 }
-export interface SearchGroup {
-  readonly label: string;
-  readonly results: readonly SearchResult[];
+
+const searchCached = unstable_cache(
+  async (options: PublicSearchOptions) => {
+    if (!env.NEXT_PUBLIC_SUPABASE_URL || !env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
+      return empty(options);
+    const client = createClient<Database>(
+      env.NEXT_PUBLIC_SUPABASE_URL,
+      env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+      { auth: { autoRefreshToken: false, persistSession: false } },
+    );
+    return new PublicSearchRepository(client).search(options);
+  },
+  ["public-search-index"],
+  {
+    revalidate: 300,
+    tags: [
+      "search",
+      "blog",
+      "portfolio",
+      "services",
+      "team",
+      "founder",
+      "testimonials",
+      "media",
+    ],
+  },
+);
+
+export async function searchPublishedContent(options: PublicSearchOptions) {
+  return searchCached(options);
 }
-export async function searchPublishedContent(
-  query: string,
-): Promise<readonly SearchGroup[]> {
-  const term = query.trim().slice(0, 100);
-  if (term.length < 2) return [];
-  const [services, projects, articles] = await Promise.all([
-    getPublishedServicesPage({ query: term, page: 1, pageSize: 6 }),
-    getPublishedPortfolioPage({ query: term, page: 1, pageSize: 6 }),
-    getPublishedBlogPage({ query: term, page: 1, pageSize: 6 }),
-  ]);
-  return [
-    {
-      label: "Services",
-      results: services.data.map((item) => ({
-        title: item.title,
-        description: item.summary,
-        href: `/services/${item.slug}`,
-      })),
-    },
-    {
-      label: "Portfolio",
-      results: projects.data.map((item) => ({
-        title: item.title,
-        description: item.summary,
-        href: `/portfolio/${item.slug}`,
-      })),
-    },
-    {
-      label: "Insights",
-      results: articles.data.map((item) => ({
-        title: item.title,
-        description: item.excerpt,
-        href: `/blog/${item.slug}`,
-      })),
-    },
-  ];
-}
+
+export type {
+  PublicSearchPage,
+  PublicSearchResult,
+  SearchCounts,
+  SearchResultType,
+} from "./search-types";

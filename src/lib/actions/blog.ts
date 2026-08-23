@@ -140,6 +140,7 @@ function actionFailure(error: unknown): BlogActionState {
 }
 function revalidateBlog(...slugs: readonly (string | null | undefined)[]) {
   revalidateTag("blog");
+  revalidateTag("search");
   revalidatePath("/admin/blog");
   revalidatePath("/blog");
   for (const slug of new Set(

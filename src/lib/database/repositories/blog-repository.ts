@@ -302,6 +302,31 @@ export class BlogRepository extends ContentRepository<
     return data ?? [];
   }
 
+  async findPublishedNewsEntries() {
+    const { data: category, error: categoryError } = await this.client
+      .from("categories")
+      .select("id")
+      .eq("kind", "blog")
+      .eq("slug", "news")
+      .eq("status", "published")
+      .maybeSingle();
+    this.throwIfError(categoryError);
+    if (!category) return [];
+    const cutoff = new Date(
+      Date.now() - 2 * 24 * 60 * 60 * 1_000,
+    ).toISOString();
+    const { data, error } = await this.client
+      .from("blog_articles")
+      .select("id,slug,title,published_at,updated_at")
+      .eq("status", "published")
+      .eq("category_id", category.id)
+      .gte("published_at", cutoff)
+      .order("published_at", { ascending: false })
+      .limit(1_000);
+    this.throwIfError(error);
+    return data ?? [];
+  }
+
   async findPublicCategories() {
     const { data, error } = await this.client
       .from("categories")

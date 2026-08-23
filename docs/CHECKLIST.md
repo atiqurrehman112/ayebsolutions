@@ -200,3 +200,13 @@ The project is complete only when every checkbox above is checked.
 - [ ] Complete browser-driven production CRUD, hydration, keyboard, responsive, dark-mode, reduced-motion, and focus-management acceptance
 - [ ] Complete independent catalog-level schema-drift comparison when PostgreSQL tooling is available
 - [ ] Implement Categories, Tags, and Users admin routes only in an explicitly authorized future feature sprint
+
+## Sprint 16B Global Search and Discovery
+
+- [x] One typed public projection covers Blog, Portfolio, Services, Team, Founder, and Testimonials
+- [x] PostgreSQL publication, approval, consent, media-visibility, and caller-RLS boundaries are enforced
+- [x] `/search` supports URL state, exact counts, type filters, 12/24/48 pagination, highlighting, loading, error, and empty states
+- [x] Global search supports debounced Server Action results, grouped keyboard navigation, and privacy-safe recent searches
+- [x] Search cache uses the shared `search` tag and all relevant mutation boundaries invalidate it
+- [x] Image, news, content, and sitemap-index XML routes contain public content only
+- [x] Search contract and publication-boundary tests pass

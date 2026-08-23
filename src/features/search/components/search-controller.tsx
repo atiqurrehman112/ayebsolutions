@@ -23,6 +23,7 @@ export function SearchController({
       const query = value.trim();
       if (query) next.set("q", query);
       else next.delete("q");
+      next.delete("page");
       router.replace(`${pathname}${next.size ? `?${next}` : ""}`, {
         scroll: false,
       });

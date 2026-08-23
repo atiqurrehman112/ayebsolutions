@@ -89,6 +89,7 @@ export async function saveFounderProfile(
     revalidatePath("/admin/founder");
     revalidatePath("/team");
     revalidateTag("founder");
+    revalidateTag("search");
     return { message: "Founder profile saved.", status: "success" };
   } catch {
     return {

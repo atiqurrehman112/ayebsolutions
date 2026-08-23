@@ -548,6 +548,7 @@ function TeamMemberCard({
 }) {
   return (
     <article
+      id={`member-${member.slug}`}
       className={cn(
         styles.memberCard,
         member.featured && styles.featuredMember,

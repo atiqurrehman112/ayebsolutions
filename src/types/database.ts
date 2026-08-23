@@ -627,6 +627,15 @@ export interface Database {
         Args: { p_from: string; p_to: string };
         Returns: Json;
       };
+      search_public_content: {
+        Args: {
+          p_limit?: number;
+          p_offset?: number;
+          p_query: string;
+          p_types?: string[] | null;
+        };
+        Returns: Json;
+      };
       submit_contact_lead: {
         Args: {
           p_budget: string | null;
