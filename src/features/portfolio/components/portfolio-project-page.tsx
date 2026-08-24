@@ -32,6 +32,8 @@ interface Named {
 interface GalleryItem extends MediaLibraryRow {
   readonly caption: string | null;
   readonly sort_order: number;
+  readonly media_role:
+    "after" | "before" | "desktop" | "gallery" | "mobile" | "screenshot";
 }
 
 interface ProcessItem {
@@ -47,6 +49,14 @@ export interface PortfolioProjectPageProps {
   readonly siteName: string;
   readonly siteUrl: string;
   readonly tags: readonly Named[];
+  readonly featuredMedia: MediaLibraryRow | null;
+  readonly heroMedia: MediaLibraryRow | null;
+}
+
+interface ResultMetric {
+  readonly description: string;
+  readonly label: string;
+  readonly value: string;
 }
 
 interface FaqItem {
@@ -104,6 +114,24 @@ function processItems(project: PortfolioProjectRow): readonly ProcessItem[] {
   });
 }
 
+function resultMetrics(value: Json): readonly ResultMetric[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return [];
+    const label =
+      "label" in item && typeof item.label === "string" ? item.label : "";
+    const metricValue =
+      "value" in item && typeof item.value === "string" ? item.value : "";
+    const description =
+      "description" in item && typeof item.description === "string"
+        ? item.description
+        : "";
+    return label && metricValue
+      ? [{ label, value: metricValue, description }]
+      : [];
+  });
+}
+
 export function PortfolioProjectPage({
   category,
   gallery,
@@ -112,16 +140,28 @@ export function PortfolioProjectPage({
   siteName,
   siteUrl,
   tags,
+  featuredMedia,
+  heroMedia: selectedHeroMedia,
 }: PortfolioProjectPageProps) {
   const faqItems = faqs(project.faq);
   const overview =
     contentText(project, "body") ?? contentText(project, "overview");
-  const client = contentText(project, "client");
+  const client = project.is_confidential
+    ? "Confidential client"
+    : (project.client_name ?? contentText(project, "client"));
   const projectYear = contentText(project, "year");
   const process = processItems(project);
-  const features = strings(project.features);
-  const heroMedia = gallery[0];
-  const pageUrl = `${siteUrl}/portfolio/${project.slug}`;
+  const features = project.key_features.length
+    ? project.key_features
+    : strings(project.features);
+  const metrics = resultMetrics(project.result_metrics);
+  const heroMedia = selectedHeroMedia ?? featuredMedia ?? gallery[0];
+  const heroCaption =
+    heroMedia && "caption" in heroMedia && typeof heroMedia.caption === "string"
+      ? heroMedia.caption
+      : null;
+  const pageUrl =
+    project.canonical_url ?? `${siteUrl}/portfolio/${project.slug}`;
   const breadcrumb = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -149,7 +189,8 @@ export function PortfolioProjectPage({
     ),
     datePublished: project.published_at,
     dateModified: project.updated_at,
-    image: gallery.flatMap((item) => {
+    image: [heroMedia, featuredMedia, ...gallery].flatMap((item) => {
+      if (!item) return [];
       const url = mediaSeoUrl(item);
       return url ? [url] : [];
     }),
@@ -204,6 +245,38 @@ export function PortfolioProjectPage({
                 {project.summary}
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                {project.live_url ? (
+                  <Button asChild size="lg">
+                    <a href={project.live_url} target="_blank" rel="noreferrer">
+                      View live project
+                      <ArrowUpRight className="size-4" aria-hidden="true" />
+                    </a>
+                  </Button>
+                ) : null}
+                {project.github_url ? (
+                  <Button asChild size="lg" variant="outline">
+                    <a
+                      href={project.github_url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      View repository
+                      <ExternalLink className="size-4" aria-hidden="true" />
+                    </a>
+                  </Button>
+                ) : null}
+                {project.demo_video_url ? (
+                  <Button asChild size="lg" variant="outline">
+                    <a
+                      href={project.demo_video_url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      View demo
+                      <ExternalLink className="size-4" aria-hidden="true" />
+                    </a>
+                  </Button>
+                ) : null}
                 <Button asChild size="lg">
                   <Link href="/contact">
                     Discuss a similar project
@@ -227,6 +300,12 @@ export function PortfolioProjectPage({
               ) : null}
               {category ? <Meta term="Category" value={category.name} /> : null}
               {client ? <Meta term="Client" value={client} /> : null}
+              {project.client_industry ? (
+                <Meta term="Industry" value={project.client_industry} />
+              ) : null}
+              {project.client_location ? (
+                <Meta term="Location" value={project.client_location} />
+              ) : null}
               {projectYear ? (
                 <Meta term="Project year" value={projectYear} />
               ) : null}
@@ -243,7 +322,7 @@ export function PortfolioProjectPage({
               <CmsMedia
                 alt={
                   heroMedia.alt ??
-                  heroMedia.caption ??
+                  heroCaption ??
                   `${project.title} project overview`
                 }
                 className="aspect-[16/8] w-full object-cover"
@@ -251,9 +330,9 @@ export function PortfolioProjectPage({
                 priority
                 sizes="(max-width: 1600px) 100vw, 1600px"
               />
-              {heroMedia.caption ? (
+              {heroCaption ? (
                 <figcaption className="border-t px-5 py-4 text-sm text-muted-foreground">
-                  {heroMedia.caption}
+                  {heroCaption}
                 </figcaption>
               ) : null}
             </figure>
@@ -262,7 +341,11 @@ export function PortfolioProjectPage({
       </header>
 
       <div id="case-study" className="scroll-mt-28">
-        {overview || project.challenge || project.solution ? (
+        {overview ||
+        project.client_challenge ||
+        project.challenge ||
+        project.our_solution ||
+        project.solution ? (
           <section
             className="border-b py-20 sm:py-28"
             aria-labelledby="overview-heading"
@@ -282,15 +365,30 @@ export function PortfolioProjectPage({
                   {overview ? (
                     <Editorial title="Overview" text={overview} />
                   ) : null}
-                  {project.challenge ? (
+                  {(project.client_challenge ?? project.challenge) ? (
                     <Editorial
                       title="Challenge"
-                      text={project.challenge}
+                      text={(project.client_challenge ?? project.challenge)!}
                       items={project.client_goals}
                     />
                   ) : null}
-                  {project.solution ? (
-                    <Editorial title="Solution" text={project.solution} />
+                  {(project.our_solution ?? project.solution) ? (
+                    <Editorial
+                      title="Solution"
+                      text={(project.our_solution ?? project.solution)!}
+                    />
+                  ) : null}
+                  {project.development_process ? (
+                    <Editorial
+                      title="Development approach"
+                      text={project.development_process}
+                    />
+                  ) : null}
+                  {project.security_considerations ? (
+                    <Editorial
+                      title="Security considerations"
+                      text={project.security_considerations}
+                    />
                   ) : null}
                 </div>
               </div>
@@ -355,7 +453,11 @@ export function PortfolioProjectPage({
           </section>
         ) : null}
 
-        {project.technologies.length || tags.length ? (
+        {project.technologies.length ||
+        project.services_delivered.length ||
+        project.technical_highlights.length ||
+        project.integrations.length ||
+        tags.length ? (
           <section
             className="border-b py-20 sm:py-24"
             aria-labelledby="technology-heading"
@@ -398,13 +500,44 @@ export function PortfolioProjectPage({
                       ))}
                     </ul>
                   ) : null}
+                  {project.services_delivered.length ? (
+                    <div className="mt-8">
+                      <h3 className="text-sm font-semibold uppercase tracking-[.14em] text-muted-foreground">
+                        Services delivered
+                      </h3>
+                      <ul className="mt-4 flex flex-wrap gap-2">
+                        {project.services_delivered.map((service) => (
+                          <li key={service}>
+                            <Badge variant="outline">{service}</Badge>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                  {project.technical_highlights.length ||
+                  project.integrations.length ? (
+                    <div className="mt-8 grid gap-6 sm:grid-cols-2">
+                      {project.technical_highlights.length ? (
+                        <Editorial
+                          title="Technical highlights"
+                          text={project.technical_highlights.join(" · ")}
+                        />
+                      ) : null}
+                      {project.integrations.length ? (
+                        <Editorial
+                          title="Integrations"
+                          text={project.integrations.join(" · ")}
+                        />
+                      ) : null}
+                    </div>
+                  ) : null}
                 </div>
               </div>
             </Container>
           </section>
         ) : null}
 
-        {project.results.length ? (
+        {metrics.length || project.results.length ? (
           <section
             className="border-b bg-muted/20 py-20 sm:py-24"
             aria-labelledby="results-heading"
@@ -415,24 +548,50 @@ export function PortfolioProjectPage({
                 id="results-heading"
                 title="Outcomes recorded in the case study"
               />
-              <ul className="mt-10 grid gap-4 md:grid-cols-2">
-                {project.results.map((result, index) => (
-                  <li
-                    className={`${styles.resultCard} rounded-2xl border bg-card p-6 sm:p-8`}
-                    key={result}
-                  >
-                    <span className="font-mono text-xs text-muted-foreground">
-                      Outcome {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <p className="mt-5 text-lg leading-8">{result}</p>
-                  </li>
-                ))}
-              </ul>
+              {metrics.length ? (
+                <dl className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {metrics.map((metric) => (
+                    <div
+                      className={`${styles.resultCard} rounded-2xl border bg-card p-6 sm:p-8`}
+                      key={`${metric.label}-${metric.value}`}
+                    >
+                      <dt className="text-sm font-semibold text-muted-foreground">
+                        {metric.label}
+                      </dt>
+                      <dd className="mt-4 text-4xl font-bold tracking-tight">
+                        {metric.value}
+                      </dd>
+                      {metric.description ? (
+                        <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                          {metric.description}
+                        </p>
+                      ) : null}
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+              {project.results.length ? (
+                <ul
+                  className={`${metrics.length ? "mt-5" : "mt-10"} grid gap-4 md:grid-cols-2`}
+                >
+                  {project.results.map((result, index) => (
+                    <li
+                      className={`${styles.resultCard} rounded-2xl border bg-card p-6 sm:p-8`}
+                      key={result}
+                    >
+                      <span className="font-mono text-xs text-muted-foreground">
+                        Outcome {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <p className="mt-5 text-lg leading-8">{result}</p>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </Container>
           </section>
         ) : null}
 
-        {gallery.length > 1 ? (
+        {gallery.length ? (
           <section
             className="border-b py-20 sm:py-24"
             aria-labelledby="gallery-heading"
@@ -446,33 +605,66 @@ export function PortfolioProjectPage({
               <div
                 className={`${styles.gallery} mt-10 grid gap-5 md:grid-cols-2`}
               >
-                {gallery.slice(1).map((item, index) => (
-                  <figure
-                    className={`${styles.galleryItem} overflow-hidden rounded-2xl border bg-card ${index % 3 === 0 ? styles.galleryWide : ""}`}
-                    key={item.id}
-                  >
-                    <CmsMedia
-                      alt={
-                        item.alt ??
-                        item.caption ??
-                        `${project.title} project visual`
-                      }
-                      className="aspect-[16/10] w-full object-cover"
-                      media={item}
-                      sizes={
-                        index % 3 === 0
-                          ? "(max-width: 768px) 100vw, 66vw"
-                          : "(max-width: 768px) 100vw, 50vw"
-                      }
-                    />
-                    {item.caption ? (
-                      <figcaption className="border-t p-4 text-sm text-muted-foreground">
-                        {item.caption}
-                      </figcaption>
-                    ) : null}
-                  </figure>
-                ))}
+                {gallery
+                  .filter((item) => item.id !== heroMedia?.id)
+                  .map((item, index) => (
+                    <figure
+                      className={`${styles.galleryItem} relative overflow-hidden rounded-2xl border bg-card ${index % 3 === 0 ? styles.galleryWide : ""}`}
+                      key={item.id}
+                    >
+                      {item.media_role !== "gallery" ? (
+                        <span className="absolute left-4 top-4 z-10 rounded-full border bg-background/90 px-3 py-1 text-xs font-semibold capitalize backdrop-blur">
+                          {item.media_role}
+                        </span>
+                      ) : null}
+                      <CmsMedia
+                        alt={
+                          item.alt ??
+                          item.caption ??
+                          `${project.title} project visual`
+                        }
+                        className="aspect-[16/10] w-full object-cover"
+                        media={item}
+                        sizes={
+                          index % 3 === 0
+                            ? "(max-width: 768px) 100vw, 66vw"
+                            : "(max-width: 768px) 100vw, 50vw"
+                        }
+                      />
+                      {item.caption ? (
+                        <figcaption className="border-t p-4 text-sm text-muted-foreground">
+                          {item.caption}
+                        </figcaption>
+                      ) : null}
+                    </figure>
+                  ))}
               </div>
+            </Container>
+          </section>
+        ) : null}
+
+        {project.start_date || project.completion_date || project.duration ? (
+          <section
+            className="border-b py-16 sm:py-20"
+            aria-labelledby="timeline-heading"
+          >
+            <Container className="max-w-[100rem]">
+              <SectionTitle
+                eyebrow="Timeline"
+                id="timeline-heading"
+                title="Project delivery window"
+              />
+              <dl className="mt-8 grid gap-px overflow-hidden rounded-2xl border bg-border sm:grid-cols-3">
+                {project.start_date ? (
+                  <Meta term="Started" value={project.start_date} />
+                ) : null}
+                {project.completion_date ? (
+                  <Meta term="Completed" value={project.completion_date} />
+                ) : null}
+                {project.duration ? (
+                  <Meta term="Duration" value={project.duration} />
+                ) : null}
+              </dl>
             </Container>
           </section>
         ) : null}

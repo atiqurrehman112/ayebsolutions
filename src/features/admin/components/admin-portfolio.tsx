@@ -4,10 +4,12 @@ import { FolderKanban, Search } from "lucide-react";
 import { Badge } from "@/components/ui/status";
 import { Button } from "@/components/ui/button";
 import type { PaginatedResult } from "@/lib/database/repositories/base-repository";
+import type { PortfolioMediaLink } from "@/lib/database/repositories/portfolio-repository";
 import type {
   CategoryRow,
   ContentStatus,
   PortfolioProjectRow,
+  MediaLibraryRow,
 } from "@/types/database";
 
 import { PortfolioProjectDialog } from "./portfolio-project-dialog";
@@ -28,6 +30,8 @@ interface AdminPortfolioProps {
   readonly canEdit: boolean;
   readonly filters: PortfolioFilters;
   readonly projects: PaginatedResult<PortfolioProjectRow>;
+  readonly media: readonly MediaLibraryRow[];
+  readonly mediaLinks: readonly PortfolioMediaLink[];
 }
 
 const statusLabels: Readonly<Record<ContentStatus, string>> = {
@@ -55,6 +59,8 @@ export function AdminPortfolio({
   canEdit,
   filters,
   projects,
+  media,
+  mediaLinks,
 }: AdminPortfolioProps) {
   const categoryNames = new Map(
     categories.map((category) => [category.id, category.name]),
@@ -76,7 +82,12 @@ export function AdminPortfolio({
           </p>
         </div>
         {canEdit ? (
-          <PortfolioProjectDialog categories={categories} mode="create" />
+          <PortfolioProjectDialog
+            categories={categories}
+            media={media}
+            mediaLinks={[]}
+            mode="create"
+          />
         ) : null}
       </header>
 
@@ -221,6 +232,10 @@ export function AdminPortfolio({
                         canDelete={canDelete}
                         canEdit={canEdit}
                         categories={categories}
+                        media={media}
+                        mediaLinks={mediaLinks.filter(
+                          (link) => link.project_id === project.id,
+                        )}
                         project={project}
                       />
                     </td>
@@ -246,7 +261,12 @@ export function AdminPortfolio({
             !filters.status &&
             !filters.category &&
             !filters.featured ? (
-              <PortfolioProjectDialog categories={categories} mode="create" />
+              <PortfolioProjectDialog
+                categories={categories}
+                media={media}
+                mediaLinks={[]}
+                mode="create"
+              />
             ) : (
               <Button asChild variant="outline">
                 <Link href="/admin/portfolio">Reset filters</Link>

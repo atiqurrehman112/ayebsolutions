@@ -434,6 +434,26 @@ function FounderSpotlight({
                 ) : null}
               </div>
             ) : null}
+            {founder.cta_label && founder.cta_url ? (
+              <div className="mt-8">
+                <Button asChild size="lg">
+                  <a
+                    href={founder.cta_url}
+                    target={
+                      founder.cta_url.startsWith("http") ? "_blank" : undefined
+                    }
+                    rel={
+                      founder.cta_url.startsWith("http")
+                        ? "noreferrer"
+                        : undefined
+                    }
+                  >
+                    {founder.cta_label}
+                    <ExternalLink className="size-4" aria-hidden="true" />
+                  </a>
+                </Button>
+              </div>
+            ) : null}
             {founderLinks.length ? (
               <div
                 className="mt-8 flex flex-wrap gap-2"

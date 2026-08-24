@@ -26,7 +26,9 @@ import type {
   CategoryRow,
   ContentStatus,
   PortfolioProjectRow,
+  MediaLibraryRow,
 } from "@/types/database";
+import type { PortfolioMediaLink } from "@/lib/database/repositories/portfolio-repository";
 import { PortfolioProjectDialog } from "./portfolio-project-dialog";
 import styles from "./admin-portfolio.module.css";
 
@@ -35,6 +37,8 @@ interface Props {
   readonly canEdit: boolean;
   readonly categories: readonly Pick<CategoryRow, "id" | "name" | "slug">[];
   readonly project: PortfolioProjectRow;
+  readonly media: readonly MediaLibraryRow[];
+  readonly mediaLinks: readonly PortfolioMediaLink[];
 }
 
 export function PortfolioRowActions({
@@ -42,6 +46,8 @@ export function PortfolioRowActions({
   canEdit,
   categories,
   project,
+  media,
+  mediaLinks,
 }: Props) {
   const [optimisticStatus, setOptimisticStatus] = useOptimistic(project.status);
   const [pending, startTransition] = useTransition();
@@ -65,6 +71,8 @@ export function PortfolioRowActions({
     <div className={styles.rowActions}>
       <PortfolioProjectDialog
         categories={categories}
+        media={media}
+        mediaLinks={mediaLinks}
         mode="edit"
         project={project}
       />

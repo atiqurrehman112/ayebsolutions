@@ -4,6 +4,7 @@ import type {
   PortfolioProjectRow,
   PortfolioProjectUpdate,
   MediaLibraryRow,
+  PortfolioProjectMediaRow,
 } from "@/types/database";
 import type { DatabaseClient } from "../client";
 import {
@@ -30,6 +31,11 @@ export interface PublicPortfolioQuery extends PaginationOptions {
 export interface PublicPortfolioProject extends PortfolioProjectRow {
   readonly cover: MediaLibraryRow | null;
 }
+export type PortfolioMediaRole = PortfolioProjectMediaRow["media_role"];
+export type PortfolioMediaLink = Pick<
+  PortfolioProjectMediaRow,
+  "caption" | "media_id" | "media_role" | "project_id" | "sort_order"
+>;
 
 function normalizeSearchTerm(query: string) {
   return query
@@ -62,6 +68,9 @@ export class PortfolioRepository extends ContentRepository<
       : { data: [], error: null };
     this.throwIfError(links.error);
     const firstByProject = new Map<string, string>();
+    for (const item of rows)
+      if (item.featured_media_id)
+        firstByProject.set(item.id, item.featured_media_id);
     for (const link of links.data ?? [])
       if (!firstByProject.has(link.project_id))
         firstByProject.set(link.project_id, link.media_id);
@@ -99,6 +108,41 @@ export class PortfolioRepository extends ContentRepository<
       .maybeSingle();
     this.throwIfError(error);
     return data;
+  }
+
+  async findMediaLinks(projectIds: readonly string[]) {
+    if (!projectIds.length) return [] as readonly PortfolioMediaLink[];
+    const { data, error } = await this.client
+      .from("portfolio_project_media")
+      .select("project_id,media_id,media_role,sort_order,caption")
+      .in("project_id", [...projectIds])
+      .order("sort_order");
+    this.throwIfError(error);
+    return (data ?? []) as readonly PortfolioMediaLink[];
+  }
+
+  async replaceMediaLinks(
+    projectId: string,
+    links: readonly Pick<
+      PortfolioMediaLink,
+      "media_id" | "media_role" | "sort_order"
+    >[],
+  ) {
+    const removed = await this.client
+      .from("portfolio_project_media")
+      .delete()
+      .eq("project_id", projectId);
+    this.throwIfError(removed.error);
+    if (!links.length) return;
+    const { error } = await this.client.from("portfolio_project_media").insert(
+      links.map((link) => ({
+        project_id: projectId,
+        media_id: link.media_id,
+        media_role: link.media_role,
+        sort_order: link.sort_order,
+      })),
+    );
+    this.throwIfError(error);
   }
 
   async create(input: PortfolioProjectInsert) {
@@ -309,7 +353,7 @@ export class PortfolioRepository extends ContentRepository<
         .eq("project_id", project.id),
       this.client
         .from("portfolio_project_media")
-        .select("media_id,sort_order,caption")
+        .select("media_id,sort_order,caption,media_role")
         .eq("project_id", project.id)
         .order("sort_order"),
     ]);
@@ -317,7 +361,12 @@ export class PortfolioRepository extends ContentRepository<
     this.throwIfError(tagLinks.error);
     this.throwIfError(galleryLinks.error);
     const tagIds = (tagLinks.data ?? []).map((item) => item.tag_id);
-    const mediaIds = (galleryLinks.data ?? []).map((item) => item.media_id);
+    const mediaIds = [
+      ...(galleryLinks.data ?? []).map((item) => item.media_id),
+      project.featured_media_id,
+      project.hero_media_id,
+      project.open_graph_media_id,
+    ].filter((item): item is string => Boolean(item));
     const [tagsResult, mediaResult] = await Promise.all([
       tagIds.length
         ? this.client
@@ -345,10 +394,38 @@ export class PortfolioRepository extends ContentRepository<
       tags: tagsResult.data ?? [],
       gallery: (galleryLinks.data ?? []).flatMap((link) => {
         const media = mediaById.get(link.media_id);
+        const mediaRole =
+          typeof link.media_role === "string" &&
+          [
+            "gallery",
+            "screenshot",
+            "mobile",
+            "desktop",
+            "before",
+            "after",
+          ].includes(link.media_role)
+            ? (link.media_role as
+                | "after"
+                | "before"
+                | "desktop"
+                | "gallery"
+                | "mobile"
+                | "screenshot")
+            : "gallery";
         return media
-          ? [{ ...media, caption: link.caption, sort_order: link.sort_order }]
+          ? [
+              {
+                ...media,
+                caption: link.caption,
+                sort_order: link.sort_order,
+                media_role: mediaRole,
+              },
+            ]
           : [];
       }),
+      featuredMedia: mediaById.get(project.featured_media_id ?? "") ?? null,
+      heroMedia: mediaById.get(project.hero_media_id ?? "") ?? null,
+      openGraphMedia: mediaById.get(project.open_graph_media_id ?? "") ?? null,
     };
   }
   async findRelated(project: PortfolioProjectRow) {

@@ -67,16 +67,42 @@ export interface PortfolioProjectRow
   readonly client_goals: readonly string[];
   readonly results: readonly string[];
   readonly faq: Json;
+  readonly client_name: string | null;
+  readonly client_industry: string | null;
+  readonly client_location: string | null;
+  readonly is_confidential: boolean;
+  readonly live_url: string | null;
+  readonly github_url: string | null;
+  readonly case_study_url: string | null;
+  readonly demo_video_url: string | null;
+  readonly client_challenge: string | null;
+  readonly our_solution: string | null;
+  readonly development_process: string | null;
+  readonly key_features: readonly string[];
+  readonly technical_highlights: readonly string[];
+  readonly integrations: readonly string[];
+  readonly security_considerations: string | null;
+  readonly services_delivered: readonly string[];
+  readonly result_metrics: Json;
+  readonly start_date: string | null;
+  readonly completion_date: string | null;
+  readonly duration: string | null;
+  readonly canonical_url: string | null;
+  readonly featured_media_id: string | null;
+  readonly hero_media_id: string | null;
+  readonly open_graph_media_id: string | null;
 }
 export interface BlogArticleMediaRow extends Record<string, unknown> {
   readonly article_id: string;
   readonly media_id: string;
   readonly sort_order: number;
   readonly caption: string | null;
+  readonly media_role:
+    "after" | "before" | "desktop" | "gallery" | "mobile" | "screenshot";
   readonly created_at: string;
   readonly created_by: string | null;
 }
-interface PortfolioProjectMediaRow extends Record<string, unknown> {
+export interface PortfolioProjectMediaRow extends Record<string, unknown> {
   readonly project_id: string;
   readonly media_id: string;
   readonly sort_order: number;
@@ -218,6 +244,8 @@ export interface FounderProfileRow
   readonly seo_title: string | null;
   readonly seo_description: string | null;
   readonly open_graph_image: string | null;
+  readonly cta_label: string | null;
+  readonly cta_url: string | null;
   readonly status: "draft" | "published";
 }
 
@@ -422,7 +450,13 @@ export type PortfolioProjectInsert = InsertShape<
   "title" | "slug" | "summary" | "project_type"
 >;
 export type PortfolioProjectUpdate = UpdateShape<PortfolioProjectRow>;
-type PortfolioProjectMediaInsert = Omit<PortfolioProjectMediaRow, "created_at">;
+type PortfolioProjectMediaInsert = Pick<
+  PortfolioProjectMediaRow,
+  "media_id" | "project_id"
+> &
+  Partial<
+    Omit<PortfolioProjectMediaRow, "created_at" | "media_id" | "project_id">
+  >;
 type PortfolioProjectMediaUpdate = Partial<
   Pick<PortfolioProjectMediaRow, "caption" | "sort_order">
 >;

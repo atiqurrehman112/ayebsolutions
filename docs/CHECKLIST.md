@@ -10,6 +10,7 @@
 - [x] Independent graceful fallback when no published Founder record exists
 - [x] Server-first rendering, responsive admin/public layouts, dark mode, visible focus, and reduced motion
 - [x] Forward-only Founder expansion for short introduction, location, badge, display order, SEO fields, and OpenGraph media
+- [x] Founder CTA/live-preview polish and structured Portfolio case-study CMS with typed Media Library roles
 - [x] Explicit save-draft, publish, and unpublish workflows with success/error/loading/empty states
 - [x] Safe rich biography formatting, responsive live preview, and unsaved-change protection
 - [x] CMS-driven Team metadata and Person schema with graceful optional-field omission

@@ -52,5 +52,7 @@ export const founderProfileSchema = z.strictObject({
   seo_title: optionalText(70),
   seo_description: optionalText(180),
   open_graph_image: identifierSchema.nullable().optional(),
+  cta_label: optionalText(80),
+  cta_url: optionalUrl,
   status: z.enum(["draft", "published"]).default("draft"),
 });

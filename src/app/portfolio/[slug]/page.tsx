@@ -30,12 +30,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = project.meta_title ?? project.title;
   const description = project.meta_description ?? project.summary;
   const path = `/portfolio/${project.slug}`;
-  const image = context.gallery[0];
+  const image =
+    context.openGraphMedia ??
+    context.heroMedia ??
+    context.featuredMedia ??
+    context.gallery[0];
   const imageUrl = mediaSeoUrl(image);
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: project.canonical_url ?? path },
     openGraph: {
       type: "article",
       url: path,
@@ -66,7 +70,9 @@ export default async function PortfolioProjectRoute({ params }: Props) {
   return (
     <PortfolioProjectPage
       category={data.context.category}
+      featuredMedia={data.context.featuredMedia}
       gallery={data.context.gallery}
+      heroMedia={data.context.heroMedia}
       project={data.project}
       related={data.related}
       siteName={settings?.configuration.site_name ?? "Digital product studio"}

@@ -41,6 +41,33 @@ function parseTechnologies(value: FormDataEntryValue | null) {
     .filter(Boolean);
 }
 
+const nullable = (value: FormDataEntryValue | null) =>
+  String(value ?? "").trim() || null;
+
+function parseList(value: FormDataEntryValue | null) {
+  return String(value ?? "")
+    .split(/[\n,]/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function parseMetrics(value: FormDataEntryValue | null) {
+  return String(value ?? "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [label = "", metricValue = "", ...description] = line
+        .split("|")
+        .map((item) => item.trim());
+      return {
+        label,
+        value: metricValue,
+        description: description.join(" | "),
+      };
+    });
+}
+
 function projectFormValues(formData: FormData) {
   return {
     title: formData.get("title"),
@@ -54,7 +81,54 @@ function projectFormValues(formData: FormData) {
     is_featured: formData.get("is_featured") === "on",
     meta_title: formData.get("meta_title") || null,
     meta_description: formData.get("meta_description") || null,
+    client_name: nullable(formData.get("client_name")),
+    client_industry: nullable(formData.get("client_industry")),
+    client_location: nullable(formData.get("client_location")),
+    is_confidential: formData.get("is_confidential") === "on",
+    live_url: nullable(formData.get("live_url")),
+    github_url: nullable(formData.get("github_url")),
+    case_study_url: nullable(formData.get("case_study_url")),
+    demo_video_url: nullable(formData.get("demo_video_url")),
+    client_challenge: nullable(formData.get("client_challenge")),
+    our_solution: nullable(formData.get("our_solution")),
+    development_process: nullable(formData.get("development_process")),
+    key_features: parseList(formData.get("key_features")),
+    technical_highlights: parseList(formData.get("technical_highlights")),
+    integrations: parseList(formData.get("integrations")),
+    security_considerations: nullable(formData.get("security_considerations")),
+    services_delivered: parseList(formData.get("services_delivered")),
+    result_metrics: parseMetrics(formData.get("result_metrics")),
+    start_date: nullable(formData.get("start_date")),
+    completion_date: nullable(formData.get("completion_date")),
+    duration: nullable(formData.get("duration")),
+    canonical_url: nullable(formData.get("canonical_url")),
+    featured_media_id: nullable(formData.get("featured_media_id")),
+    hero_media_id: nullable(formData.get("hero_media_id")),
+    open_graph_media_id: nullable(formData.get("open_graph_media_id")),
   };
+}
+
+const mediaRoles = [
+  "gallery",
+  "screenshot",
+  "mobile",
+  "desktop",
+  "before",
+  "after",
+] as const;
+
+function projectMediaValues(formData: FormData) {
+  const seen = new Set<string>();
+  return mediaRoles.flatMap((role) =>
+    formData
+      .getAll(`media_${role}`)
+      .map(String)
+      .filter((id) => z.uuid().safeParse(id).success && !seen.has(id))
+      .map((media_id, sort_order) => {
+        seen.add(media_id);
+        return { media_id, media_role: role, sort_order };
+      }),
+  );
 }
 
 function validationFailure(
@@ -108,6 +182,10 @@ export async function createPortfolioProject(
     await requirePortfolioPermission("write");
     const repository = new PortfolioRepository(await createDatabaseClient());
     const project = await repository.create(parsed.data);
+    await repository.replaceMediaLinks(
+      project.id,
+      projectMediaValues(formData),
+    );
     revalidatePortfolio(project.slug);
     return { message: "Project created successfully.", status: "success" };
   } catch (error) {
@@ -134,6 +212,10 @@ export async function updatePortfolioProject(
     const repository = new PortfolioRepository(await createDatabaseClient());
     const previous = await repository.findById(id);
     const project = await repository.update(id, parsed.data);
+    await repository.replaceMediaLinks(
+      project.id,
+      projectMediaValues(formData),
+    );
     revalidatePortfolio(previous?.slug, project.slug);
     return { message: "Project updated successfully.", status: "success" };
   } catch (error) {

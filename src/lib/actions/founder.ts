@@ -53,6 +53,8 @@ function values(formData: FormData) {
     seo_title: nullable(formData.get("seo_title")),
     seo_description: nullable(formData.get("seo_description")),
     open_graph_image: nullable(formData.get("open_graph_image")),
+    cta_label: nullable(formData.get("cta_label")),
+    cta_url: nullable(formData.get("cta_url")),
     status:
       intent === "publish"
         ? "published"

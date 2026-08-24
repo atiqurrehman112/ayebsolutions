@@ -24,6 +24,8 @@ interface PreviewState {
   readonly name: string;
   readonly photoId: string;
   readonly title: string;
+  readonly ctaLabel: string;
+  readonly skills: string;
 }
 
 function initialPreview(profile: FounderProfileRow | null): PreviewState {
@@ -35,6 +37,10 @@ function initialPreview(profile: FounderProfileRow | null): PreviewState {
     name: profile?.full_name ?? "Founder name",
     photoId: profile?.profile_photo ?? "",
     title: profile?.role_title ?? "Professional title",
+    ctaLabel: profile?.cta_label ?? "",
+    skills: [...(profile?.skills ?? []), ...(profile?.technologies ?? [])].join(
+      ", ",
+    ),
   };
 }
 
@@ -76,6 +82,13 @@ export function FounderProfileEditor({
       name: String(data.get("full_name") ?? "") || "Founder name",
       photoId: String(data.get("profile_photo") ?? ""),
       title: String(data.get("role_title") ?? "") || "Professional title",
+      ctaLabel: String(data.get("cta_label") ?? ""),
+      skills: [
+        String(data.get("skills") ?? ""),
+        String(data.get("technologies") ?? ""),
+      ]
+        .filter(Boolean)
+        .join(", "),
     });
   };
 
@@ -168,6 +181,8 @@ export function FounderProfileEditor({
             {field("instagram_url", "Instagram", "url")}
             {field("portfolio_url", "Personal website", "url")}
             {field("resume_url", "Resume URL", "url")}
+            {field("cta_label", "Primary CTA label")}
+            {field("cta_url", "Primary CTA URL", "url")}
           </div>
         </fieldset>
 
@@ -320,8 +335,23 @@ function FounderLivePreview({
         <h3 id="founder-preview-title">{preview.name}</h3>
         <p className={styles.previewTitle}>{preview.title}</p>
         {preview.introduction ? <p>{preview.introduction}</p> : null}
+        {preview.skills ? (
+          <ul className={styles.previewSkills} aria-label="Expertise preview">
+            {preview.skills
+              .split(",")
+              .map((item) => item.trim())
+              .filter(Boolean)
+              .slice(0, 6)
+              .map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+          </ul>
+        ) : null}
         {preview.biography ? (
           <p className={styles.previewBiography}>{preview.biography}</p>
+        ) : null}
+        {preview.ctaLabel ? (
+          <span className={styles.previewCta}>{preview.ctaLabel}</span>
         ) : null}
       </div>
     </aside>

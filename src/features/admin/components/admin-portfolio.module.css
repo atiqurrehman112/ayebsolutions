@@ -202,8 +202,22 @@
 }
 .dialog {
   max-height: 90vh;
-  max-width: 760px;
+  max-width: min(1040px, 96vw);
   overflow-y: auto;
+}
+.editorSection {
+  display: grid;
+  gap: 1rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.9rem;
+  padding: 1rem;
+}
+.editorSection legend {
+  padding-inline: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 .projectForm {
   display: grid;

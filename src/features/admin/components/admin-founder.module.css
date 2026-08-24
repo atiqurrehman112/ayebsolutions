@@ -219,6 +219,28 @@
   -webkit-line-clamp: 6;
   white-space: pre-line;
 }
+.previewSkills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+}
+.previewSkills li {
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  padding: 0.25rem 0.55rem;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.7rem;
+}
+.previewCta {
+  width: fit-content;
+  border-radius: 0.65rem;
+  background: hsl(var(--primary));
+  padding: 0.65rem 0.85rem;
+  color: hsl(var(--primary-foreground));
+  font-size: 0.78rem;
+  font-weight: 700;
+}
 @media (max-width: 700px) {
   .hero,
   .panelHeading {
