@@ -6,6 +6,7 @@ import { SiteShell } from "@/components/layout/site-shell";
 import { Providers } from "@/components/providers/providers";
 import { StructuredData } from "@/components/seo/structured-data";
 import { getPublicSiteSettings } from "@/lib/site-settings/public-site-settings";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const fallbackUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
@@ -121,6 +122,7 @@ export default async function RootLayout({
             },
           }}
         />
+        <SpeedInsights />
       </body>
     </html>
   );
