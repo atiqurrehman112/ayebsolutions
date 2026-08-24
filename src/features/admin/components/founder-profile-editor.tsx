@@ -21,6 +21,7 @@ interface PreviewState {
   readonly biography: string;
   readonly badge: string;
   readonly introduction: string;
+  readonly location: string;
   readonly name: string;
   readonly photoId: string;
   readonly title: string;
@@ -34,6 +35,7 @@ function initialPreview(profile: FounderProfileRow | null): PreviewState {
     biography: profile?.biography ?? "",
     badge: profile?.featured_badge ?? "",
     introduction: profile?.short_introduction ?? "",
+    location: profile?.location ?? "",
     name: profile?.full_name ?? "Founder name",
     photoId: profile?.profile_photo ?? "",
     title: profile?.role_title ?? "Professional title",
@@ -79,6 +81,7 @@ export function FounderProfileEditor({
       biography: String(data.get("biography") ?? ""),
       badge: String(data.get("featured_badge") ?? ""),
       introduction: String(data.get("short_introduction") ?? ""),
+      location: String(data.get("location") ?? ""),
       name: String(data.get("full_name") ?? "") || "Founder name",
       photoId: String(data.get("profile_photo") ?? ""),
       title: String(data.get("role_title") ?? "") || "Professional title",
@@ -327,6 +330,7 @@ function FounderLivePreview({
         />
       </div>
       <div className={styles.previewContent}>
+        <span className={styles.previewEyebrow}>Founder spotlight</span>
         <span className={styles.previewBadge}>
           {preview.badge ||
             preview.availability.replaceAll("_", " ") ||
@@ -334,6 +338,9 @@ function FounderLivePreview({
         </span>
         <h3 id="founder-preview-title">{preview.name}</h3>
         <p className={styles.previewTitle}>{preview.title}</p>
+        {preview.location ? (
+          <p className={styles.previewLocation}>{preview.location}</p>
+        ) : null}
         {preview.introduction ? <p>{preview.introduction}</p> : null}
         {preview.skills ? (
           <ul className={styles.previewSkills} aria-label="Expertise preview">
@@ -348,7 +355,10 @@ function FounderLivePreview({
           </ul>
         ) : null}
         {preview.biography ? (
-          <p className={styles.previewBiography}>{preview.biography}</p>
+          <div className={styles.previewAbout}>
+            <span>About me</span>
+            <p className={styles.previewBiography}>{preview.biography}</p>
+          </div>
         ) : null}
         {preview.ctaLabel ? (
           <span className={styles.previewCta}>{preview.ctaLabel}</span>

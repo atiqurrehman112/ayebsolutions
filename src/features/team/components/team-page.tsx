@@ -15,6 +15,7 @@ import {
   Linkedin,
   Mail,
   MapPin,
+  MoveUpRight,
   Phone,
   ShieldCheck,
   Sparkles,
@@ -157,82 +158,6 @@ function SectionHeading({
   );
 }
 
-function Hero() {
-  return (
-    <section
-      className={cn(
-        styles.hero,
-        "relative overflow-hidden border-b py-20 sm:py-28 lg:py-36",
-      )}
-    >
-      <Container className="relative z-10 max-w-[100rem]">
-        <SiteBreadcrumbs
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Team", href: "/team" },
-          ]}
-        />
-        <div className="mt-14 grid gap-12 lg:grid-cols-[1.15fr_.85fr] lg:items-end">
-          <div className="max-w-5xl">
-            <Eyebrow>Engineering with purpose</Eyebrow>
-            <h1 className="mt-5 text-balance text-[clamp(3.25rem,8vw,7.8rem)] font-bold leading-[.9] tracking-[-.065em]">
-              Meet the People Behind Ayeb Solutions
-            </h1>
-          </div>
-          <div className="lg:pb-3">
-            <p className="max-w-xl text-lg leading-8 text-muted-foreground sm:text-xl">
-              A focused team bringing engineering, product thinking, and
-              responsible innovation together to help businesses navigate
-              meaningful digital transformation.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg" className="group">
-                <Link href="/contact#contact-form">
-                  Start Your Project
-                  <ArrowRight
-                    className="size-4 transition-transform group-hover:translate-x-1"
-                    aria-hidden="true"
-                  />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href="/portfolio">View Portfolio</Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-        <div className={styles.heroVisual} aria-hidden="true">
-          <div className={styles.editorBar}>
-            <span />
-            <span />
-            <span />
-            <code>team.tsx</code>
-          </div>
-          <div className={styles.codeGrid}>
-            <div>
-              <span className={styles.lineNumber}>01</span>
-              <code>people.map(idea =&gt;</code>
-            </div>
-            <div>
-              <span className={styles.lineNumber}>02</span>
-              <code>&nbsp;&nbsp;craft.withPurpose(idea)</code>
-            </div>
-            <div>
-              <span className={styles.lineNumber}>03</span>
-              <code>);</code>
-            </div>
-          </div>
-          <div className={styles.orbit}>
-            <span />
-            <span />
-            <span />
-          </div>
-        </div>
-      </Container>
-    </section>
-  );
-}
-
 function FounderSpotlight({
   founder,
 }: {
@@ -250,9 +175,9 @@ function FounderSpotlight({
             <Users className="size-7" aria-hidden="true" />
             <div>
               <Eyebrow>Founder spotlight</Eyebrow>
-              <h2 id="founder-heading" className="mt-3 text-2xl font-bold">
+              <h1 id="founder-heading" className="mt-3 text-2xl font-bold">
                 Founder profile coming soon.
-              </h2>
+              </h1>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 The founder profile has not been published yet. Team and culture
                 information remain available below.
@@ -285,6 +210,7 @@ function FounderSpotlight({
     Boolean(item.href),
   );
   const expertise = [...new Set([...founder.skills, ...founder.technologies])];
+  const expertiseGroups = groupFounderExpertise(expertise);
   const founderFacts = [
     { label: "Years of experience", value: founder.years_experience },
     { label: "Projects completed", value: founder.projects_completed },
@@ -302,178 +228,219 @@ function FounderSpotlight({
     <section
       id="founder"
       aria-labelledby="founder-heading"
-      className="border-b py-20 sm:py-24 lg:py-30"
+      className={styles.founderSection}
     >
       <Container className="max-w-[100rem]">
-        <div className={styles.founderCard}>
-          <div className={styles.founderPortrait}>
-            {founder.coverImage ? (
-              <CmsMedia
-                media={founder.coverImage}
-                decorative
-                fill
-                className="object-cover opacity-35"
-              />
-            ) : null}
-            {founder.profilePhoto ? (
-              <CmsMedia
-                media={founder.profilePhoto}
-                alt={
-                  founder.profilePhoto.alt ?? `Portrait of ${founder.full_name}`
-                }
-                sizes="(min-width: 1024px) 40vw, 92vw"
-                className={styles.founderPhoto}
-              />
-            ) : (
-              <div
-                role="img"
-                aria-label={`Portrait placeholder for ${founder.full_name}`}
-              >
-                <span className={styles.founderMonogram}>
-                  {founder.full_name
-                    .split(/\s+/)
-                    .map((part) => part[0])
-                    .slice(0, 2)
-                    .join("")
-                    .toUpperCase()}
-                </span>
-              </div>
-            )}
-            <span className={styles.portraitLabel}>{badgeLabel}</span>
-          </div>
-          <div className="p-7 sm:p-10 lg:p-14">
-            <Eyebrow>Founder spotlight</Eyebrow>
-            <h2
-              id="founder-heading"
-              className="mt-4 text-balance text-headline font-bold"
-            >
-              {founder.full_name}
-            </h2>
-            <p className="mt-3 text-lg font-semibold text-muted-foreground">
-              {founder.role_title}
-            </p>
-            {founder.location ? (
-              <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
-                <MapPin className="size-4" aria-hidden="true" />
-                {founder.location}
+        <SiteBreadcrumbs
+          className={styles.founderBreadcrumbs}
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Team", href: "/team" },
+          ]}
+        />
+        <div className={styles.founderEditorial}>
+          <header className={styles.founderIdentity}>
+            <div className={styles.founderIdentityCopy}>
+              <span className={styles.founderEyebrow}>Founder spotlight</span>
+              <h1 id="founder-heading">{founder.full_name}</h1>
+              <p className={styles.founderRole}>{founder.role_title}</p>
+              {founder.location ? (
+                <p className={styles.founderLocation}>
+                  <MapPin className="size-4" aria-hidden="true" />
+                  {founder.location}
+                </p>
+              ) : null}
+              <p className={styles.founderIntroduction}>
+                {founder.short_introduction}
               </p>
-            ) : null}
-            <p className="mt-5 text-xl font-medium leading-8">
-              {founder.short_introduction}
-            </p>
-            <FounderBiography content={founder.biography} />
-            {founder.personal_quote ? (
-              <blockquote className="mt-8 border-l-2 pl-5 text-lg italic leading-8">
-                “{founder.personal_quote}”
-              </blockquote>
-            ) : null}
-            {expertise.length ? (
-              <div className="mt-9 border-t pt-8">
-                <h3 className="text-sm font-semibold uppercase tracking-[.14em] text-muted-foreground">
-                  Core expertise
-                </h3>
-                <ul
-                  className="mt-5 flex flex-wrap gap-2"
-                  aria-label="Founder expertise"
+            </div>
+            <div className={styles.founderPortrait}>
+              {founder.coverImage ? (
+                <CmsMedia
+                  media={founder.coverImage}
+                  decorative
+                  fill
+                  className={styles.founderCover}
+                />
+              ) : null}
+              {founder.profilePhoto ? (
+                <CmsMedia
+                  media={founder.profilePhoto}
+                  alt={
+                    founder.profilePhoto.alt ??
+                    `Portrait of ${founder.full_name}`
+                  }
+                  sizes="(min-width: 1280px) 42rem, (min-width: 768px) 52vw, 92vw"
+                  className={styles.founderPhoto}
+                />
+              ) : (
+                <div
+                  className={styles.founderPhotoFallback}
+                  role="img"
+                  aria-label={`No portrait is available for ${founder.full_name}`}
                 >
-                  {expertise.map((item) => (
-                    <li key={item}>
-                      <Badge variant="outline" className="px-3 py-1.5">
-                        {item}
-                      </Badge>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-            {founderFacts.length ? (
-              <dl className="mt-8 grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-3">
-                {founderFacts.map(({ label, value }) => (
-                  <div key={label} className="bg-card p-4">
-                    <dt className="text-xs text-muted-foreground">{label}</dt>
-                    <dd className="mt-2 text-2xl font-bold">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : null}
-            {founder.certifications.length ? (
-              <div className="mt-8">
-                <h3 className="text-sm font-semibold uppercase tracking-[.14em] text-muted-foreground">
-                  Certifications
-                </h3>
-                <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-                  {founder.certifications.map((item) => (
-                    <li key={item} className="flex gap-2">
-                      <BadgeCheck
-                        className="mt-0.5 size-4 shrink-0"
-                        aria-hidden="true"
-                      />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-            {founder.vision_statement || founder.mission_statement ? (
-              <div className="mt-8 grid gap-5 sm:grid-cols-2">
-                {founder.vision_statement ? (
-                  <div>
-                    <h3 className="font-semibold">Vision</h3>
-                    <p className="mt-2 text-sm leading-7 text-muted-foreground">
-                      {founder.vision_statement}
-                    </p>
-                  </div>
-                ) : null}
-                {founder.mission_statement ? (
-                  <div>
-                    <h3 className="font-semibold">Mission</h3>
-                    <p className="mt-2 text-sm leading-7 text-muted-foreground">
-                      {founder.mission_statement}
-                    </p>
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-            {founder.cta_label && founder.cta_url ? (
-              <div className="mt-8">
-                <Button asChild size="lg">
-                  <a
-                    href={founder.cta_url}
-                    target={
-                      founder.cta_url.startsWith("http") ? "_blank" : undefined
-                    }
-                    rel={
-                      founder.cta_url.startsWith("http")
-                        ? "noreferrer"
-                        : undefined
-                    }
-                  >
-                    {founder.cta_label}
-                    <ExternalLink className="size-4" aria-hidden="true" />
-                  </a>
-                </Button>
-              </div>
-            ) : null}
-            {founderLinks.length ? (
-              <div
-                className="mt-8 flex flex-wrap gap-2"
-                aria-label="Founder links"
-              >
-                {founderLinks.map(({ label, href, icon: Icon }) => (
-                  <Button key={label} asChild size="sm" variant="ghost">
-                    <a
-                      href={href}
-                      target={href.startsWith("http") ? "_blank" : undefined}
-                      rel={href.startsWith("http") ? "noreferrer" : undefined}
-                    >
-                      <Icon className="size-4" aria-hidden="true" />
-                      {label}
-                    </a>
-                  </Button>
-                ))}
-              </div>
-            ) : null}
+                  <span className={styles.founderMonogram}>
+                    {founder.full_name
+                      .split(/\s+/)
+                      .map((part) => part[0])
+                      .slice(0, 2)
+                      .join("")
+                      .toUpperCase()}
+                  </span>
+                  <small>Portrait not published</small>
+                </div>
+              )}
+              <span className={styles.portraitLabel}>{badgeLabel}</span>
+            </div>
+          </header>
+
+          <div className={styles.founderAbout}>
+            <div className={styles.founderSectionLabel}>About me</div>
+            <div>
+              <FounderBiography content={founder.biography} />
+              {founder.personal_quote ? (
+                <blockquote className={styles.founderQuote}>
+                  <span aria-hidden="true">“</span>
+                  {founder.personal_quote}
+                </blockquote>
+              ) : null}
+            </div>
           </div>
+
+          {expertiseGroups.length ? (
+            <section
+              className={styles.founderExpertise}
+              aria-labelledby="founder-expertise-heading"
+            >
+              <div className={styles.founderSectionLabel}>
+                <h3 id="founder-expertise-heading">Core expertise</h3>
+                <p>Capabilities and technologies from the Founder profile.</p>
+              </div>
+              <div className={styles.expertiseGrid}>
+                {expertiseGroups.map((group) => (
+                  <article key={group.label}>
+                    <h4>{group.label}</h4>
+                    <ul>
+                      {group.items.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </article>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {founderFacts.length ? (
+            <dl
+              className={styles.founderMetrics}
+              aria-label="Founder experience"
+            >
+              {founderFacts.map(({ label, value }) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}+</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+
+          {founder.vision_statement || founder.mission_statement ? (
+            <section
+              className={styles.directionGrid}
+              aria-label="Founder direction"
+            >
+              {founder.vision_statement ? (
+                <article>
+                  <Target aria-hidden="true" />
+                  <span>Vision</span>
+                  <h3>{founder.vision_statement}</h3>
+                </article>
+              ) : null}
+              {founder.mission_statement ? (
+                <article>
+                  <Sparkles aria-hidden="true" />
+                  <span>Mission</span>
+                  <h3>{founder.mission_statement}</h3>
+                </article>
+              ) : null}
+            </section>
+          ) : null}
+
+          {founder.certifications.length ? (
+            <section
+              className={styles.founderCertifications}
+              aria-labelledby="founder-certifications-heading"
+            >
+              <h3 id="founder-certifications-heading">Certifications</h3>
+              <ul>
+                {founder.certifications.map((item) => (
+                  <li key={item}>
+                    <BadgeCheck aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {founderLinks.length ? (
+            <section
+              className={styles.founderConnect}
+              aria-labelledby="founder-connect-heading"
+            >
+              <div>
+                <span>Connect with me</span>
+                <h3 id="founder-connect-heading">
+                  Let’s start a conversation.
+                </h3>
+              </div>
+              <div className={styles.founderSocials}>
+                {founderLinks.map(({ label, href, icon: Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target={href.startsWith("http") ? "_blank" : undefined}
+                    rel={href.startsWith("http") ? "noreferrer" : undefined}
+                    aria-label={`${label} for ${founder.full_name}`}
+                  >
+                    <Icon aria-hidden="true" />
+                    <span>{label}</span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          <section
+            className={styles.founderCta}
+            aria-labelledby="founder-cta-heading"
+          >
+            <div>
+              <span>Work together</span>
+              <h3 id="founder-cta-heading">
+                Let’s build something amazing together.
+              </h3>
+              <p>
+                Have a project in mind or want to work together? I’d love to
+                hear from you.
+              </p>
+            </div>
+            <Button asChild size="lg" variant="secondary">
+              <a
+                href={founder.cta_url || "/contact#contact-form"}
+                target={
+                  founder.cta_url?.startsWith("http") ? "_blank" : undefined
+                }
+                rel={
+                  founder.cta_url?.startsWith("http") ? "noreferrer" : undefined
+                }
+              >
+                {founder.cta_label || "Book a Consultation"}
+                <MoveUpRight aria-hidden="true" />
+              </a>
+            </Button>
+          </section>
         </div>
       </Container>
     </section>
@@ -483,15 +450,12 @@ function FounderSpotlight({
 function FounderBiography({ content }: { readonly content: string }) {
   const blocks = content.trim().split(/\n{2,}/);
   return (
-    <div className="mt-8 space-y-5 text-base leading-8 text-muted-foreground">
+    <div className={styles.founderBiography}>
       {blocks.map((block, index) => {
         const lines = block.split("\n");
         if (block.startsWith("## "))
           return (
-            <h3
-              key={`${index}-${block}`}
-              className="text-xl font-semibold text-foreground"
-            >
+            <h3 key={`${index}-${block}`} className="text-xl font-semibold">
               {block.slice(3)}
             </h3>
           );
@@ -499,7 +463,7 @@ function FounderBiography({ content }: { readonly content: string }) {
           return (
             <blockquote
               key={`${index}-${block}`}
-              className="border-l-2 pl-5 italic text-foreground"
+              className="border-l-2 pl-5 italic"
             >
               {block.slice(2)}
             </blockquote>
@@ -520,6 +484,32 @@ function FounderBiography({ content }: { readonly content: string }) {
       })}
     </div>
   );
+}
+
+function groupFounderExpertise(items: readonly string[]) {
+  const groups = [
+    {
+      label: "Engineering",
+      match: /develop|engineer|architect|api|full.?stack|web/i,
+      items: [] as string[],
+    },
+    {
+      label: "Product",
+      match: /product|saas|design|ui|ux|strategy|consult/i,
+      items: [] as string[],
+    },
+    {
+      label: "AI & automation",
+      match: /\bai\b|automat|agent|machine|llm/i,
+      items: [] as string[],
+    },
+    { label: "Technology", match: /.*/, items: [] as string[] },
+  ];
+  for (const item of items) {
+    const group = groups.find((candidate) => candidate.match.test(item));
+    group?.items.push(item);
+  }
+  return groups.filter((group) => group.items.length);
 }
 
 function MemberLinks({ member }: { readonly member: PublicTeamMember }) {
@@ -754,7 +744,6 @@ export function TeamPage({ founder, members, settings }: TeamPageProps) {
   const pageUrl = new URL("/team", siteUrl).toString();
   return (
     <>
-      <Hero />
       <FounderSpotlight founder={founder} />
       <TeamGrid members={members} />
       <CultureSection />
