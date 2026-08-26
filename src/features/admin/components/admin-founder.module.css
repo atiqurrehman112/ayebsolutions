@@ -166,9 +166,9 @@
       hsl(211 100% 55% / 0.16),
       transparent 14rem
     ),
-    hsl(221 47% 7%);
-  box-shadow: 0 2rem 5rem -3rem hsl(211 100% 45% / 0.55);
-  color: hsl(210 40% 98%);
+    hsl(var(--background));
+  box-shadow: 0 2rem 5rem -3rem hsl(var(--foreground) / 0.3);
+  color: hsl(var(--foreground));
 }
 .previewHeading {
   display: flex;
@@ -203,12 +203,12 @@
   letter-spacing: -0.035em;
 }
 .previewContent > p {
-  color: hsl(215 25% 72%);
+  color: hsl(var(--muted-foreground));
   line-height: 1.65;
 }
 .previewBadge {
   width: fit-content;
-  border: 1px solid hsl(210 65% 80% / 0.25);
+  border: 1px solid hsl(var(--border));
   border-radius: 999px;
   padding: 0.3rem 0.6rem;
   font-size: 0.66rem;
@@ -217,12 +217,12 @@
   text-transform: uppercase;
 }
 .previewTitle {
-  color: hsl(210 60% 88%) !important;
+  color: hsl(var(--foreground) / 0.82) !important;
   font-weight: 650;
 }
 .previewEyebrow,
 .previewAbout > span {
-  color: hsl(210 90% 68%);
+  color: hsl(var(--primary));
   font-size: 0.66rem;
   font-weight: 750;
   letter-spacing: 0.16em;
@@ -236,7 +236,7 @@
   gap: 0.65rem;
   margin-top: 0.35rem;
   padding-top: 1rem;
-  border-top: 1px solid hsl(215 32% 22%);
+  border-top: 1px solid hsl(var(--border));
 }
 .previewBiography {
   display: -webkit-box;
@@ -244,7 +244,7 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 6;
   white-space: pre-line;
-  color: hsl(215 25% 72%);
+  color: hsl(var(--muted-foreground));
   font-size: 0.85rem;
   line-height: 1.65;
 }
@@ -257,7 +257,7 @@
 .previewSkills li {
   border-left: 2px solid hsl(210 90% 62%);
   padding: 0.15rem 0 0.15rem 0.55rem;
-  color: hsl(215 25% 76%);
+  color: hsl(var(--muted-foreground));
   font-size: 0.7rem;
 }
 .previewCta {
